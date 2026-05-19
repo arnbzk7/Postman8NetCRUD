@@ -1,0 +1,16 @@
+este sera el proyecto en .net 8
+
+--------------
+1. crear git ignore
+dotnet new gitignore
+2- git init
+3. git add . 
+4. git commit -m "first commit"
+5. git branch -M main
+6. git remote add origin "git@github.com:arnbzk7/ListarEje.git" enlace dado por git
+7.git push -u origin main
+
+------------
+ya solo git status
+git commit -m "nuevos cambios"
+git push
