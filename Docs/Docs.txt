@@ -12,5 +12,6 @@ dotnet new gitignore
 
 ------------
 ya solo git status
+git add .
 git commit -m "nuevos cambios"
 git push
