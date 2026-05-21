@@ -1,6 +1,8 @@
 ﻿using CrudApi.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
+using System.Linq;
+using CrudApi.Infrastructure.Persistence;
 
 namespace CrudApi.Controllers;
 
@@ -8,65 +10,80 @@ namespace CrudApi.Controllers;
 [Route("Api/[controller]")]
 public class UsersController : ControllerBase
 {
-    private static List<User> users = new List<User>()
+    private readonly DatabaseDbContext _context;
+    public UsersController(DatabaseDbContext context)
     {
-    new User{Age = 100, Gender =  "Male", Id = 1, Name = "Juan"},
-    new User {Age =  100, Gender =  "Female", Id = 2, Name = "Maria"},
-    new User{Age = 12, Gender = "Male", Id= 3, Name = "chipi"}
-    };
+        _context = context;
+    }
 
     [HttpGet]
     public ActionResult<IEnumerable<User>> Get()
     {
-        return  Ok(users);
+        var users = _context.Users.ToList();
+        return Ok(users);
     }
 
     [HttpGet("{Id}")]
     public ActionResult<User>GetUserById(int Id)
     {
-        var user = users.Find(u => u.Id == Id);
+        var user = _context.Users.Find(Id);
 
-        if (user==null)
+        if (user == null)
         {
-            return NotFound();
+            return NotFound("Usuario no encontrado.");
         }
-        
+
         return Ok(user);
     }
 
     [HttpPost]
     public ActionResult<User>CreateUser(User newUser)
     {
-        users.Add(newUser);
-        return CreatedAtAction(nameof(GetUserById), new { Id=newUser.Id }, newUser);
+        _context.Users.Add(newUser);        
+        _context.SaveChanges();
+        return Ok(newUser);
     }
 
     [HttpPut("{id}")]
     public ActionResult UpdateUser(int id, User updateUser)
     {
-        var existingUser = users.Find(u=>u.Id == id);
+        var existingUser = _context.Users.Find(id);
+
         if (existingUser == null)
         {
-            return  NotFound();
+            return NotFound("El usuario que intentas actualizar no existe.");
         }
+
+        // 2. Se modifican las propiedades del objeto que EF Core ya está rastreando
         existingUser.Name = updateUser.Name;
         existingUser.Age = updateUser.Age;
         existingUser.Gender = updateUser.Gender;
+        
+        _context.SaveChanges();        
         return Ok(existingUser);
-    
+
     }
 
     [HttpDelete("{id}")]
     public ActionResult DeleteUser(int id)
 
     {
-        var user = users.Find(u => u.Id == id);
-        if (user==null)
-        {
-            return NotFound();
-        }
-        users.Remove(user);
-        return Ok();
+        var user = _context.Users.Find(id);
+        if (user == null) return NotFound();
+
+        _context.Users.Remove(user); 
+        _context.SaveChanges(); 
+
+        return NoContent();
     }
-    
+    //metodos HTTP para buscar por NOMBRE, pueden ser otros tambien. 
+    [HttpGet("ByName/{name}")]
+    public ActionResult<IEnumerable<User>> GetUserByName(string name)
+    {
+        var users = _context.Users
+            .Where(u => u.Name.Contains(name))
+            .ToList();
+
+        return Ok(users);
+    }
 }

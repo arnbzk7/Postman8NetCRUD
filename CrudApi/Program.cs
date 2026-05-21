@@ -1,3 +1,6 @@
+using CrudApi.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -5,6 +8,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddControllers(); //<------------- despues de crear controladores se agrega esto para leerlos
+
+// Configurar la conexión a la base de datos
+builder.Services.AddDbContext<DatabaseDbContext>(options =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    options.UseSqlite(connectionString);
+});
 
 var app = builder.Build();
 

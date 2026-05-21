@@ -15,3 +15,10 @@ ya solo git status
 git add .
 git commit -m "nuevos cambios"
 git push
+-----------
+conectar el proyecto a la DB
+1. Infrastructure/Persistence/DatabaseDbContext.cs   -> add dbSet
+2. settingsjson.development ->  add "ConnectionStrings"
+3. configurar en program.cs -> connectionString
+4. hacer migraciones para inicializar el lugar donde se guardará, y luego 2do comando para GENERAR la base.
+5. modificar Controllers HTTP get, post..  con  private readonly ApplicationDbContext _context;
